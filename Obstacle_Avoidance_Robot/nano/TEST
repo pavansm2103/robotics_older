@@ -1,0 +1,114 @@
+
+TEST
+
+// ========================================
+// L298N MOTOR DRIVER TEST
+// Arduino Uno + L298N + 2 DC Motors
+// ENB connected to D10
+// ========================================
+
+// Left motor - Channel A
+#define ENA 5
+#define IN1 8
+#define IN2 9
+
+// Right motor - Channel B
+#define ENB 10
+#define IN3 7
+#define IN4 6
+
+int motorSpeed = 180;  // Speed: 0-255
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+
+  pinMode(ENB, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  stopMotors();
+
+  Serial.println("L298N Motor Driver Test Started");
+  delay(2000);
+}
+
+void loop() {
+
+  // 1. FORWARD
+  Serial.println("TEST 1: FORWARD");
+
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  delay(3000);
+  stopMotors();
+  delay(2000);
+
+  // 2. BACKWARD
+  Serial.println("TEST 2: BACKWARD");
+
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  delay(3000);
+  stopMotors();
+  delay(2000);
+
+  // 3. TURN LEFT
+  Serial.println("TEST 3: TURN LEFT");
+
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  delay(2000);
+  stopMotors();
+  delay(2000);
+
+  // 4. TURN RIGHT
+  Serial.println("TEST 4: TURN RIGHT");
+
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  delay(2000);
+  stopMotors();
+  delay(3000);
+}
+
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
