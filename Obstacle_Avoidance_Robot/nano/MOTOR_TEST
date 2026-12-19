@@ -1,0 +1,134 @@
+- ENA → Arduino D5
+- ENB → Arduino D3
+- IN1 → Arduino D8
+- IN2 → Arduino D9
+- IN3 → Arduino D7
+- IN4 → Arduino D6
+- MOTOR TEST CODE 
+1. Run both motors forward for 3 seconds.
+2. Stop for 2 seconds.
+3. Run both motors backward for 3 seconds.
+4. Stop for 2 seconds.
+5. Turn left for 2 seconds.
+6. Turn right for 2 seconds.
+7. Repeat the sequence.
+
+
+// =====================================
+// L298N MOTOR TEST
+// Arduino Uno + 2 DC Motors
+// =====================================
+
+// Left motor
+#define ENA 5
+#define IN1 8
+#define IN2 9
+
+// Right motor
+#define ENB 3
+#define IN3 7
+#define IN4 6
+
+int motorSpeed = 180;  // Range: 0-255
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+
+  pinMode(ENB, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  stopMotors();
+
+  Serial.println("Motor Test Started");
+  delay(2000);
+}
+
+void loop() {
+
+  // 1. FORWARD
+  Serial.println("Moving FORWARD");
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  delay(3000);
+
+  // 2. STOP
+  Serial.println("STOP");
+  stopMotors();
+  delay(2000);
+
+  // 3. BACKWARD
+  Serial.println("Moving BACKWARD");
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  delay(3000);
+
+  // 4. STOP
+  Serial.println("STOP");
+  stopMotors();
+  delay(2000);
+
+  // 5. TURN LEFT
+  Serial.println("Turning LEFT");
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  delay(2000);
+
+  // 6. STOP
+  Serial.println("STOP");
+  stopMotors();
+  delay(2000);
+
+  // 7. TURN RIGHT
+  Serial.println("Turning RIGHT");
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  delay(2000);
+
+  // 8. STOP
+  Serial.println("STOP");
+  stopMotors();
+  delay(3000);
+}
+
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
