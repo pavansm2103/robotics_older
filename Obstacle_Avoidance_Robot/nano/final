@@ -1,1 +1,106 @@
+#define TRIG 12
+#define ECHO 11
 
+#define IN1 8
+#define IN2 9
+#define IN3 7
+#define IN4 6
+
+long duration;
+int distance;
+
+int getDistance() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  duration = pulseIn(ECHO, HIGH, 30000);
+
+  if (duration == 0) {
+    return 400; 
+  }
+
+  distance = duration * 0.0343 / 2;
+
+  return distance;
+}
+
+void moveForward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void moveBackward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void stopRobot() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+void turnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  stopRobot();
+
+  Serial.println("Obstacle Avoidance Robot Ready");
+}
+
+void loop() {
+  int d = getDistance();
+
+  Serial.print("Distance: ");
+  Serial.print(d);
+  Serial.println(" cm");
+
+  if (d > 20) {
+    moveForward();
+  } else {
+    stopRobot();
+    delay(300);
+
+    moveBackward();
+    delay(400);
+
+    stopRobot();
+    delay(200);
+
+    turnRight();
+    delay(500);
+
+    stopRobot();
+    delay(200);
+  }
+
+  delay(50);
+}
