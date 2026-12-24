@@ -1,0 +1,134 @@
+// 5 Channel Line Following Robot using TCRT5000 and L298N
+
+// Sensor pins
+#define S1 A0
+#define S2 A1
+#define S3 A2
+#define S4 A3
+#define S5 A4
+
+// Motor Driver Pins
+#define ENA 5
+#define IN1 8
+#define IN2 9
+#define IN3 10
+#define IN4 11
+#define ENB 6
+
+int sensor[5];
+int speedMotor = 100;
+
+void setup() {
+  // Set sensor pins
+  pinMode(S1, INPUT);
+  pinMode(S2, INPUT);
+  pinMode(S3, INPUT);
+  pinMode(S4, INPUT);
+  pinMode(S5, INPUT);
+
+  // Set motor control pins
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Read all sensors
+  sensor[0] = digitalRead(S1);
+  sensor[1] = digitalRead(S2);
+  sensor[2] = digitalRead(S3);
+  sensor[3] = digitalRead(S4);
+  sensor[4] = digitalRead(S5);
+
+  // Print sensor values for debugging
+  for (int i = 0; i < 5; i++) {
+    Serial.print(sensor[i]);
+  }
+  Serial.println();
+
+  // Decision logic (prioritized)
+  if (sensor[0] == 1 && sensor[1] == 1 && sensor[2] == 0 && sensor[3] == 1 && sensor[4] == 1) {
+    forward();  // perfect alignment
+  } 
+  else if (sensor[1] == 0 && sensor[2] == 0 && sensor[3] == 0  || sensor[2] == 0 ) {
+    forward();
+  }
+  else if (sensor[0] == 0 && sensor[1] == 0) {
+    sharpRight();  // hard left
+  }
+  else if (sensor[4] == 0 && sensor[3] == 0) {
+    sharpLeft(); // hard right
+  }
+  else if (sensor[1] == 0) {
+    forward();       // soft left
+  }
+  else if (sensor[3] == 0) {
+    forward();      // soft right
+  }
+  else if (sensor[0] == 0) {
+    right();       // soft left
+  }
+  else if (sensor[4] == 0) {
+    left();      // soft right
+  }
+  else {
+    stopMotor();  // lost line or end
+  }
+
+  delay(10); // small delay for stability
+}
+
+// Move forward
+void forward() {
+  analogWrite(ENA, speedMotor);
+  analogWrite(ENB, speedMotor);
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}
+
+// Soft left turn
+void left() {
+  analogWrite(ENA, speedMotor / 2);  // slow left motor
+  analogWrite(ENB, speedMotor);      // normal right motor
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}
+
+// Soft right turn
+void right() {
+  analogWrite(ENA, speedMotor);       // normal left motor
+  analogWrite(ENB, speedMotor / 2);   // slow right motor
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+}
+
+// Sharp left turn (pivot)
+void sharpLeft() {
+  analogWrite(ENA, speedMotor / 2);   // reverse left motor slowly
+  analogWrite(ENB, speedMotor);
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}
+
+// Sharp right turn (pivot)
+void sharpRight() {
+  analogWrite(ENA, speedMotor);
+  analogWrite(ENB, speedMotor / 2);   // reverse right motor slowly
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+}
+
+// Stop the motors
+void stopMotor() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
