@@ -1,0 +1,119 @@
+// ------------------------------
+// Fire Fighting Robot - Arduino Nano
+// 3 Digital Flame Sensors + L298N
+// ------------------------------
+
+// Flame sensor pins (digital)
+#define LEFT_SENSOR   2
+#define CENTER_SENSOR 3
+#define RIGHT_SENSOR  4
+
+// Motor driver pins
+#define ENA 5
+#define IN1 6
+#define IN2 7
+#define IN3 8
+#define IN4 9
+#define ENB 10
+
+// Speed
+int motorSpeed = 180;
+
+// ------------------------------
+void setup() {
+  pinMode(LEFT_SENSOR, INPUT);
+  pinMode(CENTER_SENSOR, INPUT);
+  pinMode(RIGHT_SENSOR, INPUT);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+// ------------------------------
+// Motor Functions
+// ------------------------------
+void forward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+void backward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+void turnLeft() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+void turnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+// ------------------------------
+// Main Loop
+// ------------------------------
+void loop() {
+
+  int left = digitalRead(LEFT_SENSOR);
+  int center = digitalRead(CENTER_SENSOR);
+  int right = digitalRead(RIGHT_SENSOR);
+
+  Serial.print(left);
+  Serial.print("  ");
+  Serial.print(center);
+  Serial.print("  ");
+  Serial.println(right);
+
+  // FIRE DETECTED (LOW = fire detected)
+  if (center == LOW) {
+    forward();           // go straight to fire
+  }
+  else if (left == LOW) {
+    turnLeft();          // FIRE on left side
+  }
+  else if (right == LOW) {
+    turnRight();         // FIRE on right side
+  }
+  else {
+    stopMotors();        // No fire → stop
+  }
+
+  // If very close to fire (center strongly detects)
+  if (center == LOW && left == LOW && right == LOW) {
+    stopMotors();
+    delay(300);
+
+  }
+}
