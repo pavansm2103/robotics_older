@@ -1,0 +1,129 @@
+// Define motor control pins
+#define ENA 5    // Enable pin for motor A
+#define IN1 6    // Motor A forward
+#define IN2 7    // Motor A backward
+#define ENB 10   // Enable pin for motor B
+#define IN3 8   // Motor B forward
+#define IN4 9   // Motor B backward
+
+// Define IR sensor pins
+#define SENSOR_1 3  // Sensor 1 (far left)
+#define SENSOR_2 4  // Sensor 2
+#define SENSOR_3 A0  // Sensor 3
+#define SENSOR_4 A1 // Sensor 4
+#define SENSOR_5 A2  // Sensor 5 (center)
+#define SENSOR_6 A3  // Sensor 6
+#define SENSOR_7 A4  // Sensor 7
+#define SENSOR_8 A5  // Sensor 8 (far right)
+
+void setup() {
+  // Motor control pin setup
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  // Sensor pin setup
+  pinMode(SENSOR_1, INPUT);
+  pinMode(SENSOR_2, INPUT);
+  pinMode(SENSOR_3, INPUT);
+  pinMode(SENSOR_4, INPUT);
+  pinMode(SENSOR_5, INPUT);
+  pinMode(SENSOR_6, INPUT);
+  pinMode(SENSOR_7, INPUT);
+  pinMode(SENSOR_8, INPUT);
+  
+  // Enable motors
+  digitalWrite(ENA, HIGH);
+  digitalWrite(ENB, HIGH);
+}
+
+void loop() 
+{
+  int sensor[8];
+  
+  // Read all 8 sensors
+  sensor[0] = digitalRead(SENSOR_1);
+  sensor[1] = digitalRead(SENSOR_2);
+  sensor[2] = digitalRead(SENSOR_3);
+  sensor[3] = digitalRead(SENSOR_4);
+  sensor[4] = digitalRead(SENSOR_5);
+  sensor[5] = digitalRead(SENSOR_6);
+  sensor[6] = digitalRead(SENSOR_7);
+  sensor[7] = digitalRead(SENSOR_8);
+
+  // Case when the line is in the center
+  if (sensor[4] == LOW) {
+    moveForward();
+  }
+  // Case when the line is shifted slightly to the left
+  else if (sensor[3] == LOW) {
+    turnLeft();
+  }
+  // Case when the line is shifted further to the left
+  else if (sensor[2] == LOW) {
+    sharpTurnLeft();
+  }
+  // Case when the line is shifted slightly to the right
+  else if (sensor[5] == LOW) {
+    turnRight();
+  }
+  // Case when the line is shifted further to the right
+  else if (sensor[6] == LOW) {
+    sharpTurnRight();
+  }
+  // Case when the robot is off the line (both sensors on edges are off)
+  else if (sensor[0] == LOW || sensor[7] == LOW) {
+    stopMotors();
+  }
+}
+
+// Move forward
+void moveForward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+// Turn left
+void turnLeft() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+// Turn right
+void turnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+// Sharp turn left (line far left)
+void sharpTurnLeft() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);  // Right motor moves only
+}
+
+// Sharp turn right (line far right)
+void sharpTurnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);  // Left motor moves only
+}
+
+// Stop motors
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
