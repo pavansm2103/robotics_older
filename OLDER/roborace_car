@@ -1,0 +1,76 @@
+// Bluetooth Controlled Robot Car
+// Arduino Uno + L298N + HC-05
+
+// Motor Driver Pins
+int ENA = 11;  // Enable Pin for Motor A
+int IN1 = 7;  // Motor A Input 1
+int IN2 = 8;  // Motor A Input 2
+int ENB = 6;  // Enable Pin for Motor B
+int IN3 = 9;  // Motor B Input 1
+int IN4 = 10;  // Motor B Input 2
+
+char command; // stores received Bluetooth command
+
+void setup() {
+  Serial.begin(9600); // HC-05 default baud rate
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  
+  // set motor speed
+  analogWrite(ENA, 200); // (0-255)
+  analogWrite(ENB, 200);
+}
+
+void loop() {
+  if (Serial.available()) {
+    command = Serial.read();
+    stopMotors(); // stop before next action
+    
+    switch (command) {
+      case 'F': forward(); break;   // Forward
+      case 'B': backward(); break;  // Backward
+      case 'L': left(); break;      // Left
+      case 'R': right(); break;     // Right
+      case 'S': stopMotors(); break; // Stop
+    }
+  }
+}
+
+void forward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void backward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void left() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void right() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
