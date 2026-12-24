@@ -1,0 +1,103 @@
+// Motor control pins for L298 (using IN1, IN2, IN3, IN4)
+const int IN1 = 2;  // Left motor forward
+const int IN2 = 3;  // Left motor backward
+const int IN3 = 4;  // Right motor forward
+const int IN4 = 5;  // Right motor backward
+const int enableLeft = 6;  // ENA (PWM for left motor)
+const int enableRight = 7; // ENB (PWM for right motor)
+
+// Flame sensor pins (analog inputs)
+const int flameSensor1 = A0; // Left sensor
+const int flameSensor2 = A1; // Center sensor
+const int flameSensor3 = A2; // Right sensor
+
+const int flameThreshold = 400;  // Threshold for flame detection, adjust as needed
+
+void setup() {
+  // Set all motor control pins as outputs
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(enableLeft, OUTPUT);
+  pinMode(enableRight, OUTPUT);
+  
+  // Flame sensor pins are analog inputs by default
+  Serial.begin(9600);  // For monitoring sensor readings
+}
+
+void loop() {
+  // Read flame sensor values
+  int flameVal1 = analogRead(flameSensor1);
+  int flameVal2 = analogRead(flameSensor2);
+  int flameVal3 = analogRead(flameSensor3);
+
+  Serial.print("Flame Left: "); Serial.print(flameVal1);
+  Serial.print("  Center: "); Serial.print(flameVal2);
+  Serial.print("  Right: "); Serial.println(flameVal3);
+
+  if (flameVal1 > flameThreshold) {
+    // Flame on left sensor, turn left
+    Serial.println("Flame detected on left sensor: turning left");
+    left();
+    delay(1000);
+  } 
+  else if (flameVal3 > flameThreshold) {
+    // Flame on right sensor, turn right
+    Serial.println("Flame detected on right sensor: turning right");
+    right();
+    delay(1000);
+  } 
+  else if (flameVal2 > flameThreshold) {
+    // Flame detected on center sensor only, move forward cautiously
+    Serial.println("Flame detected on center sensor: moving forward cautiously");
+    forward();
+    delay(2000);
+  } 
+  else {
+    // No flame detected, normal forward movement
+    Serial.println("No flame detected, moving forward");
+    forward();
+    delay(2000);
+  }
+
+  // Stop
+  stopMotors();
+  delay(500); // Stop for 1 second
+}
+
+void forward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(enableLeft, 200);  // Speed control (0-255)
+  analogWrite(enableRight, 200);
+}
+
+void left() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(enableLeft, 200);
+  analogWrite(enableRight, 200);
+}
+
+void right() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(enableLeft, 200);
+  analogWrite(enableRight, 200);
+}
+
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+  analogWrite(enableLeft, 0);
+  analogWrite(enableRight, 0);
+}
