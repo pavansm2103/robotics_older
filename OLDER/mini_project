@@ -1,0 +1,38 @@
+#include <Servo.h>
+
+Servo servo1;
+Servo servo2;
+Servo servo3;
+
+void setup()
+ {
+  // === Servo 1 ===
+  servo1.attach(9);
+  servo1.write(60);      // Move to 30 degrees
+  delay(2000);            // Wait for movement
+
+  // === Servo 2 ===
+  servo2.attach(10);
+  servo2.write(40);     // Move to 120 degrees
+  delay(2000);
+ 
+
+  // === Servo 3 ===
+  servo3.attach(11);
+  servo3.write(60);      // Move to 60 degrees
+  delay(2000);
+ 
+   delay(800);
+
+  servo3.write(0);
+   delay(800);
+  servo2.write(0);
+   delay(800);
+  servo1.write(0);
+   delay(800);
+
+}
+
+void loop() {
+  // No repeated behavior
+}
