@@ -1,0 +1,36 @@
+#include <SoftwareSerial.h>
+#include <TinyGPS++.h>
+
+SoftwareSerial gpsSerial(8, 9);   // RX=8, TX=9
+TinyGPSPlus gps;
+
+float latitude, longitude;
+
+void setup() {
+  Serial.begin(9600);
+  gpsSerial.begin(9600);
+
+  Serial.println("GPS Initializing...");
+}
+
+void loop() {
+  while (gpsSerial.available() > 0) {
+    char c = gpsSerial.read();
+
+    if (gps.encode(c)) {
+      if (gps.location.isValid()) {
+        latitude  = gps.location.lat();
+        longitude = gps.location.lng();
+
+        Serial.print("Latitude: ");
+        Serial.println(latitude, 6);
+
+        Serial.print("Longitude: ");
+        Serial.println(longitude, 6);
+      } 
+      else {
+        Serial.println("Waiting for valid GPS signal...");
+      }
+    }
+  }
+}
